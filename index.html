@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingchen is researching</title>
+    <meta name="description" content="Bingchen Zhao - PhD student at Edinburgh, researching open-world learning and self-improving AI agents.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --text: #e8e8e8;
+            --text-dim: #888;
+            --accent: #7c9eff;
+            --accent-dim: #4a6cc9;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Animated grid background */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(124, 158, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(124, 158, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* Noise texture */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        main {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .hero {
+            animation: fadeIn 1s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .title {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+        
+        .title-accent {
+            display: block;
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            margin-bottom: 3rem;
+            max-width: 600px;
+        }
+        
+        .section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+        
+        .built-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            list-style: none;
+        }
+        
+        .built-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .built-list a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.05rem;
+            transition: color 0.2s;
+        }
+        
+        .built-list a:hover {
+            color: var(--accent);
+        }
+        
+        .built-list .divider {
+            color: var(--text-dim);
+            opacity: 0.4;
+        }
+        
+        .wrote-section {
+            background: rgba(124, 158, 255, 0.05);
+            border-left: 2px solid var(--accent-dim);
+            padding: 1.25rem 1.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .wrote-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .wrote-link:hover {
+            text-decoration: underline;
+        }
+        
+        .wrote-excerpt {
+            color: var(--text-dim);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+            margin-top: 0.75rem;
+            font-style: italic;
+        }
+        
+        footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+        
+        .meta-left .location {
+            margin-bottom: 0.25rem;
+        }
+        
+        .local-time {
+            font-family: monospace;
+            color: var(--text);
+        }
+        
+        .status {
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        .connect-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .connect-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .connect-links a:hover {
+            color: var(--accent);
+        }
+        
+        @media (max-width: 600px) {
+            main {
+                padding: 1.5rem;
+            }
+            
+            footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-overlay"></div>
+    <div class="noise"></div>
+    
+    <main>
+        <section class="hero">
+            <h1 class="title">
+                Bingchen is researching
+                <span class="title-accent">self-improving AI</span>
+            </h1>
+            <p class="subtitle">
+                PhD student at the University of Edinburgh, exploring how AI systems can learn new things on their own and improve themselves.
+            </p>
+        </section>
+        
+        <section class="section">
+            <p class="section-label">Previously built</p>
+            <ul class="built-list">
+                <li>
+                    <a href="https://arxiv.org/abs/2506.22419" target="_blank">LLM Speedrunner</a>
+                    <span class="divider">/</span>
+                </li>
+                <li>
+                    <a href="https://visual-gen.github.io/semanticist/" target="_blank">Semanticist</a>
+                    <span class="divider">/</span>
+                </li>
+                <li>
+                    <a href="https://github.com/CVMI-Lab/SimGCD" target="_blank">SimGCD</a>
+                    <span class="divider">/</span>
+                </li>
+                <li>
+                    <a href="http://www.ood-cv.org/" target="_blank">OOD-CV</a>
+                    <span class="divider">/</span>
+                </li>
+                <li>
+                    <a href="https://bzhao.me/MUG/" target="_blank">MUG</a>
+                </li>
+            </ul>
+        </section>
+        
+        <section class="section">
+            <p class="section-label">Also wrote</p>
+            <div class="wrote-section">
+                <a class="wrote-link" href="https://bzhao.me/novel-silence/">沉默 (2026)</a>
+                <p class="wrote-excerpt">
+                    "边界不能由你来画，哪怕你画得比我好。"<br>
+                    — 一个关于AI接管选择权的科幻故事
+                </p>
+            </div>
+        </section>
+        
+        <footer>
+            <div class="meta-left">
+                <p class="location">55.9533°N 3.1883°W</p>
+                <time class="local-time" id="local-time">--:--:--</time>
+                <p class="status">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Probably thinking</span>
+                </p>
+            </div>
+            <div class="meta-right">
+                <div class="connect-links">
+                    <a href="https://x.com/YOUR_TWITTER" target="_blank">Twitter</a>
+                    <a href="https://github.com/DTennant" target="_blank">GitHub</a>
+                    <a href="https://scholar.google.com/citations?user=YOUR_ID" target="_blank">Google Scholar</a>
+                    <a href="https://bzhao.me" target="_blank">Full CV →</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+    
+    <script>
+        // Update local time
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                timeZone: 'Europe/London',
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+            };
+            document.getElementById('local-time').textContent = 
+                now.toLocaleTimeString('en-GB', options) + ' GMT';
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // Random status
+        const statuses = [
+            'Probably thinking',
+            'Reading papers',
+            'Running experiments',
+            'Debugging something',
+            'Having coffee'
+        ];
+        const hour = new Date().getHours();
+        if (hour >= 23 || hour < 7) {
+            document.getElementById('status-text').textContent = 'Probably sleeping';
+        } else {
+            document.getElementById('status-text').textContent = 
+                statuses[Math.floor(Math.random() * statuses.length)];
+        }
+    </script>
+</body>
+</html>
